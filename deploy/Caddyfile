@@ -1,0 +1,7 @@
+{$API_DOMAIN} {
+	encode gzip
+	reverse_proxy 127.0.0.1:4000 {
+		# Send server-sent events to the browser immediately (the live meter)
+		flush_interval -1
+	}
+}

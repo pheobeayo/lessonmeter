@@ -1,0 +1,70 @@
+# LessonMeter server stack: tutor node, student node, API and HTTPS proxy.
+#
+# All four services share one network namespace (the `net` service), so they
+# reach each other on 127.0.0.1. That matters because fnn refuses to expose its
+# RPC on a non-loopback address without Biscuit auth; here the RPC ports
+# (8227, 8237) and the API port (4000) are never published, only:
+#   80/443  Caddy (HTTPS for the API)
+#   8228    tutor node P2P, so other Fiber nodes can reach it
+name: lessonmeter
+
+services:
+  net:
+    image: alpine:3.20
+    command: ["sleep", "infinity"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+      - "8228:8228"
+
+  tutor-node:
+    image: ${FIBER_IMAGE:-nervos/fiber:0.10.1}
+    network_mode: service:net
+    restart: unless-stopped
+    environment:
+      FIBER_SECRET_KEY_PASSWORD: ${TUTOR_KEY_PASSWORD:?set TUTOR_KEY_PASSWORD in deploy/.env}
+      RUST_LOG: info
+    volumes:
+      - ./data/tutor:/fiber
+
+  student-node:
+    image: ${FIBER_IMAGE:-nervos/fiber:0.10.1}
+    network_mode: service:net
+    restart: unless-stopped
+    environment:
+      FIBER_SECRET_KEY_PASSWORD: ${STUDENT_KEY_PASSWORD:?set STUDENT_KEY_PASSWORD in deploy/.env}
+      RUST_LOG: info
+    volumes:
+      - ./data/student:/fiber
+
+  api:
+    build: ../backend
+    network_mode: service:net
+    restart: unless-stopped
+    depends_on: [tutor-node, student-node]
+    environment:
+      PORT: "4000"
+      TUTOR_RPC_URL: http://127.0.0.1:8227
+      STUDENT_RPC_URL: http://127.0.0.1:8237
+      FIBER_CURRENCY: Fibt
+      TICK_SECONDS: ${TICK_SECONDS:-60}
+      PAYMENT_TIMEOUT_SECONDS: "30"
+      CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS in deploy/.env}
+
+  caddy:
+    image: caddy:2
+    network_mode: service:net
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

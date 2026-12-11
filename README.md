@@ -9,6 +9,7 @@ Pay-per-minute tutoring on Fiber Network (CKB). Each minute of a lesson is paid 
 ```
 backend/   Express + TypeScript API that drives the tutor and student Fiber nodes
 frontend/  Next.js 16 + Tailwind CSS 4 app: landing page, new session, live meter, receipt
+deploy/    Docker Compose stack for a VPS: both Fiber nodes, the API and HTTPS
 ```
 
 ## Run locally
@@ -32,7 +33,8 @@ npm run dev                 # http://localhost:3000
 No Fiber nodes yet? `npm run mock-nodes` in `backend/` starts two fake nodes on the same ports so you can work on the UI.
 Don't use them for the demo: real Fiber payments are what's being judged.
 
-See `backend/SETUP.md` for setting up real testnet nodes and opening the channel.
+See `backend/SETUP.md` for setting up real testnet nodes and opening the channel,
+and `deploy/DEPLOY.md` for putting the API and nodes on a server and the frontend on Vercel.
 
 ## Tests
 
