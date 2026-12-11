@@ -44,21 +44,21 @@ export function SiteHeader() {
   const pathname = usePathname();
   return (
     <header className="no-print border-b border-rule bg-paper/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-5 py-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-8 px-5 py-3 sm:py-4">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
           <span aria-hidden className="grid size-7 place-items-center rounded-md bg-bezel">
             <span className="h-3 w-4 rounded-[2px] bg-lcd" />
           </span>
           LessonMeter
         </Link>
-        <nav aria-label="Main" className="flex gap-5 text-[15px]">
+        <nav aria-label="Main" className="order-last flex w-full gap-6 text-[15px] sm:order-none sm:w-auto">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={pathname === l.href ? "page" : undefined}
               className={cn(
-                "text-muted hover:text-graphite",
+                "py-1 text-muted hover:text-graphite",
                 pathname === l.href && "font-semibold text-graphite underline decoration-biro decoration-2 underline-offset-[6px]",
               )}
             >

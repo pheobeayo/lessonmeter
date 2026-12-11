@@ -50,11 +50,11 @@ function CopyHash({ value }: { value?: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="inline-flex items-center gap-1.5 rounded px-1 text-left hover:bg-paper"
+      className="-my-1 inline-flex min-h-9 items-center gap-1.5 rounded px-1.5 text-left hover:bg-paper"
       aria-label={`Copy payment hash ${value}`}
       title={value}
     >
-      <span className="font-mono text-[13px]">{shortHash(value, 4)}</span>
+      <span className="font-mono text-[13px] whitespace-nowrap">{shortHash(value, 4)}</span>
       {copied ? <Check className="size-3.5 text-ok" aria-hidden /> : <Copy className="size-3.5 text-muted" aria-hidden />}
     </button>
   );
@@ -76,9 +76,27 @@ function Ledger({ ticks }: { ticks: TickView[] }) {
   if (ticks.length === 0) {
     return <p className="mt-3 text-sm text-muted">Payments appear here, one per minute, once the session starts.</p>;
   }
+  const rows = [...ticks].reverse();
   return (
     <div className="mt-3 max-h-[26rem] overflow-y-auto">
-      <table className="w-full text-left text-[15px]">
+      <ul className="divide-y divide-rule/70 sm:hidden">
+        {rows.map((t, i) => (
+          <li key={`${t.minute}-${i}`} className="py-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-medium">Minute {t.minute}</span>
+              <span className={cn("font-medium", tickTone[t.status])}>{tickText[t.status]}</span>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-sm text-muted">
+              <span className="whitespace-nowrap">
+                {t.amountCkb} CKB at {formatTime(t.at)}
+              </span>
+              <CopyHash value={t.paymentHash} />
+            </div>
+            {t.error && <p className="mt-1 text-sm text-margin">{t.error}</p>}
+          </li>
+        ))}
+      </ul>
+      <table className="hidden w-full text-left text-[15px] sm:table">
         <thead className="sticky top-0 bg-sheet text-sm text-muted">
           <tr>
             <th className="py-2 pr-3 font-medium">Minute</th>
@@ -89,7 +107,7 @@ function Ledger({ ticks }: { ticks: TickView[] }) {
           </tr>
         </thead>
         <tbody>
-          {[...ticks].reverse().map((t, i) => (
+          {rows.map((t, i) => (
             <tr key={`${t.minute}-${i}`} className="border-t border-rule/70 align-top">
               <td className="py-2 pr-3 font-medium">{t.minute}</td>
               <td className="py-2 pr-3 whitespace-nowrap">{t.amountCkb} CKB</td>
@@ -160,7 +178,7 @@ function ChannelBalance() {
       {isError && <p className="mt-2 text-sm text-margin">{error.message}</p>}
       {data && !ready && <p className="mt-2 text-sm text-margin">No open channel to the tutor.</p>}
       {ready && (
-        <dl className="mt-3 grid grid-cols-2 gap-3">
+        <dl className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
           <div>
             <dt className="text-sm text-muted">Student can spend</dt>
             <dd className="text-xl font-bold">{ready.studentBalanceCkb ?? "—"} CKB</dd>
@@ -213,15 +231,15 @@ export function SessionRoom() {
   const failed = session.status === "paused" && session.pauseReason === "payment_failed";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <div className="space-y-5">
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={session.status} />
             {!streamOk && session.status !== "ended" && <span className="text-sm text-muted">Live updates reconnecting…</span>}
           </div>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance">{session.subject}</h1>
-          <p className="mt-1 text-muted">
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-balance break-words sm:text-3xl">{session.subject}</h1>
+          <p className="mt-1 text-pretty break-words text-muted">
             {session.tutorName} teaching {session.studentName}
           </p>
         </div>
