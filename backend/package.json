@@ -1,0 +1,31 @@
+{
+  "name": "lessonmeter-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LessonMeter: pay-per-minute tutoring settled over Fiber Network payment channels",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "check-nodes": "tsx scripts/check-nodes.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mock-nodes": "tsx scripts/mock-fiber-nodes.ts"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.0",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
